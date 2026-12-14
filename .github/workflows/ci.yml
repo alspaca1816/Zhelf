@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements-lock.txt"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install locked dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+
+      - name: Run verification checks
+        run: |
+          set -o pipefail
+          mkdir -p /tmp/ci-evidence
+          pip check 2>&1 | tee /tmp/ci-evidence/pip-check.txt
+          pytest -q 2>&1 | tee /tmp/ci-evidence/pytest.txt
+          node --check app/static/app.js 2>&1 | tee /tmp/ci-evidence/node-check-app.txt
+          node --check app/static/docs.js 2>&1 | tee /tmp/ci-evidence/node-check-docs.txt
+
+      - name: Upload verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-evidence
+          path: /tmp/ci-evidence/
+          retention-days: 30
