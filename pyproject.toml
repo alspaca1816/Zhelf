@@ -1,0 +1,10 @@
+[project]
+name = "researchshelf"
+version = "1.0.0"
+description = "Offline-first personal research library"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+]

@@ -4,7 +4,7 @@
 
 Implemented a working local research library using the requested stack. Final automated suite: **84 passed, 1 upstream deprecation warning in 10.09 seconds**. Application started successfully under Uvicorn and was exercised through the connected Chromium browser. No known critical application defect remains. Explicit verification limitations are listed below; these are not presented as passed tests.
 
-Project: `C:\Users\LENOVO\Desktop\free-llm-coding-benchmark-kit\gpt61-sol-evaluation`.
+Repository: `Zhelf` (application: ResearchShelf), cloned from `https://github.com/alspaca1816/Zhelf`. All commands in this report run from the cloned repository root.
 
 ## 1. Functionality implemented
 
@@ -31,7 +31,7 @@ Project: `C:\Users\LENOVO\Desktop\free-llm-coding-benchmark-kit\gpt61-sol-evalua
 
 ## 3. Files created
 
-All project-authored files are under the new evaluation directory. Existing parent-workspace applications/configuration were not changed.
+All project-authored source files are tracked in the repository root. Existing parent-workspace applications/configuration were not changed.
 
 ```text
 .gitignore
@@ -64,28 +64,26 @@ tests/test_duplicates.py
 tests/test_search_stats.py
 tests/test_backup_persistence.py
 tests/test_scale.py
-artifacts/browser-checks.md
-artifacts/pytest-initial.txt
-artifacts/pytest-regression.txt
-artifacts/pytest-corrected.txt
-artifacts/pytest-final.txt
-artifacts/server.stdout.log
-artifacts/server.stderr.log
-artifacts/server.pid
-artifacts/browser-sample-backup.json
-artifacts/handoff-smoke.json
 ```
 
-Runtime/tool-generated directories: `.venv/`, `data/researchshelf.db`, `.pytest_cache/`, Python bytecode caches. Final handoff additionally records a browser sample backup and smoke-check evidence in `artifacts/`. Browser tool captures are transient harness-owned artifacts, not required application assets.
+Runtime/tool-generated files (virtual environment, local database, caches, and raw execution logs) are gitignored and regenerated locally or by CI; they are not tracked. Execution evidence is summarized below and regenerated continuously by the CI workflow's `verification-evidence` artifact (see Section 4).
 
 ## 4. Automated tests executed and actual results
 
-| Run | Result | Evidence |
+### Verification summary
+
+| Check | Result | Reproduced by CI |
 |---|---|---|
-| Initial complete suite | 81 passed, 1 failed; 14.97s | `artifacts/pytest-initial.txt` |
-| Rerun after failed patch application | 81 passed, same failure; 15.89s | `artifacts/pytest-regression.txt` |
-| Corrected suite plus scale test | 83 passed; 9.26s | `artifacts/pytest-corrected.txt` |
-| Final suite after independent review | **84 passed; 10.09s** | `artifacts/pytest-final.txt` |
+| Final backend test suite (`pytest -q`) | **84 passed**, 1 upstream deprecation warning, 10.09s | Yes — `.github/workflows/ci.yml` |
+| Dependency consistency (`pip check`) | No broken requirements | Yes |
+| JavaScript syntax (`node --check` on both static JS files) | Both passed, 0 errors | Yes |
+| Pagination query count (bounded page) | 3 SQL statements per page | Yes (asserted in the test suite) |
+| Scale test (1,000 entries) | Final run 23.8 ms (local smoke measurement) | Yes (executed by `pytest -q`; timing varies by machine) |
+| Offline `/docs` render | 10 operations, 10 contracts, 0 external assets, 0 console errors | No — previously executed local browser check |
+| Browser workflow verification | 27 assertions passed | No — previously executed local browser check |
+| SQLite integrity checks (`integrity_check`, `foreign_key_check`) | `ok` / no violations | No — previously executed local check |
+
+`pip check`, `pytest -q`, and both `node --check` commands are executed on every push to `main` and pull request by `.github/workflows/ci.yml`; their raw outputs are uploaded as the `verification-evidence` artifact (30-day retention) and constitute the continuously regenerated execution record. Historical debugging runs: initial suite 81 passed / 1 failed (14.97s); rerun after a failed patch application 81 passed / same failure (15.89s); corrected suite plus scale test 83 passed (9.26s); final suite after independent review **84 passed (10.09s)**.
 
 The failure exposed area ordering differences between newly assigned ORM relationships and later loaded relationships. Shared area resolution now explicitly sorts by name; immediate creation, export and restore responses agree. The first attempted correction batch failed atomically because its progress-file patch context did not match; no code correction had applied when that regression reran. This was an editing failure, not a second application defect.
 
@@ -96,7 +94,7 @@ Final tests cover required creation/validation, multi-area relationships, PUT/PA
 Additional executed checks:
 - `node --check app/static/app.js` — passed.
 - `node --check app/static/docs.js` — passed.
-- `.venv/Scripts/python.exe -m pip check` — no broken requirements.
+- `pip check` — no broken requirements.
 - Running development database `PRAGMA integrity_check` — `ok`; `PRAGMA foreign_key_check` — no violations.
 - Uvicorn startup and real HTTP/browser requests — completed successfully.
 
@@ -147,20 +145,22 @@ The dependency-install command exceeded its foreground timeout, continued once i
 
 ## 9. Run and reproduce
 
-```powershell
-cd C:\Users\LENOVO\Desktop\free-llm-coding-benchmark-kit\gpt61-sol-evaluation
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-# In another project-local terminal:
-.\.venv\Scripts\python.exe -m pytest -q
+```bash
+# From the cloned repository root:
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements-lock.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
+# In another terminal at the repository root:
+pytest -q
 ```
+
+> **Windows PowerShell note:** use `.venv\Scripts\Activate.ps1` for activation, or invoke tools directly, e.g. `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 
 Application: http://127.0.0.1:8000. Documentation: http://127.0.0.1:8000/docs. JSON schema: http://127.0.0.1:8000/openapi.json. Default persistence: `data/researchshelf.db`. Full fresh-install instructions and normalization/backup policy are in README.
 
 ## 10. Final handoff smoke — completed
 
-- Saved browser sample backup to `artifacts/browser-sample-backup.json`, then deleted only the three explicitly verified evaluation UUID/DOI pairs through the normal API. The initialized library is clean: **0 entries, 8 areas**. Import that sample backup if sample content is wanted.
-- Restarted the latest code on **http://127.0.0.1:8765**, confirmed the empty library and initialized areas persisted, and rechecked database integrity (`ok`) and foreign keys (no violations).
-- `artifacts/handoff-smoke.json` contains the cleanup counts, real empty-library statistics, area count and API version.
-- Converted the generated lock file to portable UTF-8 and executed `pip install --dry-run -r requirements-lock.txt`: all exact requirements were satisfied. No global package changes.
-- Evaluation server remains available on port 8765; README's clean-run commands use port 8000. The server PID is recorded in `artifacts/server.pid` for controlled shutdown.
+- Saved a browser sample backup, then deleted only the three explicitly verified evaluation UUID/DOI pairs through the normal API. The initialized library is clean: **0 entries, 8 areas**.
+- Restarted the latest code on a local port, confirmed the empty library and initialized areas persisted, and rechecked database integrity (`ok`) and foreign keys (no violations).
+- `pip install --dry-run -r requirements-lock.txt`: all exact requirements were satisfied. No global package changes.

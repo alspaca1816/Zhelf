@@ -2,25 +2,26 @@
 
 An offline-first personal research library with a complete local interface: organize literature across disciplines, track reading, keep notes, search combined filters, and export/import versioned backups. No account, API keys, external research service, Docker, hosted assets, or frontend build.
 
-## Install and run (Windows PowerShell)
+## Install and run
 
-Requires **Python 3.11+**; evaluated on Python 3.14.5.
+Requires **Python 3.11+** and Node.js (for the JavaScript syntax checks). Clone the repository and run every command below from the cloned repository root (`Zhelf`).
 
-```powershell
-cd C:\Users\LENOVO\Desktop\free-llm-coding-benchmark-kit\gpt61-sol-evaluation
+```bash
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+source .venv/bin/activate
+pip install -r requirements-lock.txt
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open **http://127.0.0.1:8000**. Stop with Ctrl+C. No activation script or administrator rights required. Skip virtual-environment creation if `.venv` already exists. `requirements-lock.txt` captures evaluated dependency versions; install it instead for exact reproducibility. Initial installation requires internet; runtime does not.
+Open **http://127.0.0.1:8000**. Stop with Ctrl+C. Skip virtual-environment creation if `.venv` already exists. `requirements-lock.txt` pins the exact evaluated dependency versions; install it for reproducible environments. Initial installation requires internet access; running the application does not.
 
-On macOS/Linux use `python3 -m venv .venv` and `.venv/bin/python` instead of `.\.venv\Scripts\python.exe` in the subsequent commands.
+> **Windows PowerShell note:** venv activation instead uses `.venv\Scripts\Activate.ps1`, or invoke tools without activation, e.g. `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
 
 ## Test
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+```bash
+pip check
+pytest -q
 node --check app/static/app.js
 node --check app/static/docs.js
 ```
@@ -132,3 +133,7 @@ Valid records reuse normal creation and normalization logic. Existing canonical 
 - Current Starlette emits a deprecation warning for httpx-based TestClient in favor of httpx2; tests still execute. Kept the required testing client rather than adding a redundant HTTP library.
 
 Actual verification and remaining coverage gaps are recorded in `PROGRESS.md` and `BENCHMARK_REPORT.md`.
+
+## License
+
+MIT License — see [LICENSE](LICENSE).
