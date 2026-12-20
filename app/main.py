@@ -1,4 +1,5 @@
 """Application factory: tests never open or modify the development database."""
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -13,6 +14,16 @@ from starlette.exceptions import HTTPException
 from .database import Base, ROOT, default_url, make_engine
 from .models import Area, INITIAL_AREAS
 from .routers import entries, library
+
+logger = logging.getLogger(__name__)
+
+
+def apply_security_headers(response):
+    """Attach the three baseline security headers to any response."""
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+    return response
 
 
 def create_app(database_url: str | None = None) -> FastAPI:
@@ -51,13 +62,20 @@ def create_app(database_url: str | None = None) -> FastAPI:
     async def integrity_error(request: Request, exc: IntegrityError):
         return JSONResponse({"error": {"code": "integrity_conflict", "message": "A database constraint prevented this change; reload and check for conflicting identifiers.", "details": None}}, status_code=409)
 
+    @application.exception_handler(Exception)
+    async def unhandled_error(request: Request, exc: Exception):
+        logger.exception("Unhandled exception during %s %s", request.method, request.url.path, exc_info=exc)
+        return apply_security_headers(
+            JSONResponse(
+                {"error": {"code": "internal_error", "message": "An internal error occurred.", "details": None}},
+                status_code=500,
+            )
+        )
+
     @application.middleware("http")
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
-        return response
+        return apply_security_headers(response)
 
     application.include_router(entries.router)
     application.include_router(library.router)
