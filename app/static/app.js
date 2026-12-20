@@ -141,7 +141,7 @@ async function exportLibrary() {
 async function importLibrary() {
   const file = $('#import-file').files[0]; const output = $('#import-result');
   if (!file) { output.textContent = 'Choose a JSON backup first.'; return; }
-  if (file.size > 25 * 1024 * 1024) { output.textContent = 'Choose a backup smaller than 25 MB.'; return; }
+  if (file.size > 25 * 1024 * 1024) { output.textContent = 'Choose a backup no larger than 25 MiB.'; return; }
   $('#import-button').disabled = true; output.textContent = 'Validating and importing…';
   try {
     let backup; try { backup = JSON.parse(await file.text()); } catch { throw new Error('This file is not valid JSON. Nothing was imported.'); }

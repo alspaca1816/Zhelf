@@ -128,7 +128,7 @@ Valid records reuse normal creation and normalization logic. Existing canonical 
 - Local UI assets, safe DOM/text rendering, CSP, semantic forms, native dialogs and visible focus. External DOI/URL links naturally need connectivity.
 - Offline-first means the local server works without internet, not a service-worker/PWA when Python is stopped.
 - No attachment handling, metadata lookup, area rename/delete UI, migration tooling, collaborative sync, or full-text linguistic index. SQLite case-insensitive matching is ASCII-oriented, not full Unicode linguistic search.
-- Backup validation uses memory; max 100,000 entries / 10,000 areas. UI file limit 25 MB; API has field/count limits but no aggregate HTTP body-size limit. Avoid untrusted huge files.
+- Backup validation uses memory; max 100,000 entries / 10,000 areas. The browser rejects files over 25 MiB before parsing. The import API independently accepts at most 25 MiB / 26,214,400 bytes, inclusive, measured on the complete serialized HTTP request body; a larger request receives HTTP 413 and can be rejected before ordinary Pydantic validation completes, so the limit does not guarantee that every theoretically schema-valid backup is importable. Avoid untrusted huge files.
 - SQLite stores naive timestamps internally; API restores UTC. No automatic cross-device conflict merging.
 - Current Starlette emits a deprecation warning for httpx-based TestClient in favor of httpx2; tests still execute. Kept the required testing client rather than adding a redundant HTTP library.
 
