@@ -9,6 +9,8 @@ from .entries import DB
 
 router = APIRouter(prefix="/api", tags=["Library and backup"])
 
+MAX_IMPORT_BODY_BYTES = 26_214_400
+
 
 @router.get("/areas", response_model=list[AreaOut])
 def list_areas(db: DB):
@@ -46,7 +48,7 @@ def export_library(db: DB):
     return JSONResponse(payload, headers={"Content-Disposition": 'attachment; filename="researchshelf-backup.json"'})
 
 
-@router.post("/import", summary="Atomically import a validated backup; skip duplicates without overwriting")
+@router.post("/import", max_body_size=MAX_IMPORT_BODY_BYTES, summary="Atomically import a validated backup; skip duplicates without overwriting")
 def import_library(backup: Backup, db: DB):
     # FastAPI has validated every entry and association before this function runs.
     try:

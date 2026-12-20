@@ -26,6 +26,15 @@ def apply_security_headers(response):
     return response
 
 
+_IMPORT_TOO_LARGE_BODY = {
+    "error": {
+        "code": "payload_too_large",
+        "message": "Request body exceeds the 25 MiB limit.",
+        "details": None,
+    }
+}
+
+
 def create_app(database_url: str | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application):
@@ -48,6 +57,8 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @application.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException):
+        if exc.status_code == 413 and request.method == "POST" and request.url.path == "/api/import":
+            return JSONResponse(_IMPORT_TOO_LARGE_BODY, status_code=413)
         detail = exc.detail
         code = detail.get("code", "request_error") if isinstance(detail, dict) else "request_error"
         message = detail.get("message", "Request failed") if isinstance(detail, dict) else str(detail)
@@ -74,6 +85,15 @@ def create_app(database_url: str | None = None) -> FastAPI:
 
     @application.middleware("http")
     async def security_headers(request: Request, call_next):
+        if request.method == "POST" and request.url.path == "/api/import":
+            declared = request.headers.get("content-length")
+            if declared is not None:
+                try:
+                    declared_length = int(declared)
+                except ValueError:
+                    declared_length = None
+                if declared_length is not None and declared_length > library.MAX_IMPORT_BODY_BYTES:
+                    return apply_security_headers(JSONResponse(_IMPORT_TOO_LARGE_BODY, status_code=413))
         response = await call_next(request)
         return apply_security_headers(response)
 
