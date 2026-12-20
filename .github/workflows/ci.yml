@@ -26,7 +26,23 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-lock.txt
 
+      - name: Install Chromium system dependencies
+        run: python -m playwright install-deps chromium
+
+      - name: Cache Playwright browser binaries
+        id: playwright-browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.66.0-${{ runner.os }}-${{ hashFiles('requirements-lock.txt') }}
+
+      - name: Install Chromium browser binary
+        if: steps.playwright-browser-cache.outputs.cache-hit != 'true'
+        run: python -m playwright install chromium
+
       - name: Run verification checks
+        env:
+          RESEARCHSHELF_REQUIRE_UI: "1"
         run: |
           set -o pipefail
           mkdir -p /tmp/ci-evidence
