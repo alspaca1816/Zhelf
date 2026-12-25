@@ -61,7 +61,7 @@ No implementation action pending. For use, open the running evaluation server on
 
 ## Track B — Repository governance and reproducibility
 
-This track is independent of the original application-development Phases 1–6 in Track A. Track B covers repository baselines, planning/readiness approvals, and the governance-driven Phase 0 / Phase 1 / Phase 2 sequence defined in `REQUIREMENTS.md`. The coincidental reuse of "Phase" numbering across the two tracks does not imply shared state: Track A Phases 1–6 are complete historical work; Track B Phase 0 is recorded complete below; Track B Phase 1 remains gated.
+This track is independent of the original application-development Phases 1–6 in Track A. Track B covers repository baselines, planning/readiness approvals, and the governance-driven Phase 0 / Phase 1 / Phase 2 sequence defined in `REQUIREMENTS.md`. The coincidental reuse of "Phase" numbering across the two tracks does not imply shared state: Track A Phases 1–6 are complete historical work; Track B Phase 0 is recorded complete below; Track B Phase 1 implementation is complete and its documentation closeout was formally accepted by the owner on 2026-12-22; Track B Phase 2 is planned, not implemented, and not authorized.
 
 ### CP-0 — Repository baseline history
 
@@ -109,9 +109,62 @@ CI evidence:
 
 ### Phase 1 — Application hardening
 
-**PENDING SEPARATE OWNER AUTHORIZATION**
+**IMPLEMENTATION COMPLETE — DEPENDENCY ADDITIONS RETROSPECTIVELY RATIFIED; DOCUMENTATION CLOSEOUT ACCEPTED BY OWNER (2026-12-22)**
 
-This phase is unstarted. Approved high-level scope: RS-013 (automated frontend regression suite) and RS-014 (bounded import resource policy). Implementation requires a separate explicit owner authorization and approval of the relevant Task Cards; Phase 1 is not approved, active, or in progress.
+Scope: RS-008 (uniform JSON API error envelope, including generic HTTP 500 handling), RS-013 (automated frontend regression suite), and RS-014 (bounded import resource policy). RS-008 was added to the phase by owner decision OD-01 in `docs/phase-1-design.md`; the earlier scope summary in this file (RS-013 and RS-014 only) is superseded by this record.
+
+Gates (see `docs/phase-1-design.md` §14):
+
+- Gate A (design approval): complete 2026-12-19 — design and ADRs ADR-P1-1 through ADR-P1-5 approved.
+- Gate B (Task Card approval): complete 2026-12-19 — TC-1-1, TC-1-2, and TC-1-3 approved. Task Card approval alone did not authorize implementation.
+- Gate C (implementation authorization): complete 2026-12-20 — separate explicit owner authorization granted; implementation followed. Source: explicit owner instruction in the project-control conversation dated 2026-12-20. This is a conversation-sourced owner authorization record, not a GitHub PR review, issue, or commit approval.
+
+Gate A/B timestamp note: approval commit `50d06bd02528cfa4c1ba67c0168bf75edb8427c2` is timestamped `2026-12-19 23:35:45 -05:00` (America/Bogota), which is `2026-12-20 04:35:45 UTC`. The owner approval date remains 2026-12-19; the UTC representation falls on December 20.
+
+| Task | Result |
+|---|---|
+| TC-1-1 | Uniform API Error Handling and 500 Responses — implemented; review reported ACCEPT; merged (PR #4) |
+| TC-1-2 | Bounded and Atomic JSON Import — implemented; review reported ACCEPT; merged (PR #5) |
+| TC-1-3 | Automated Browser Regression Suite — implemented; review reported ACCEPT; merged (PR #6) |
+
+Implementation review (owner-supplied handoffs):
+
+The outcomes below are reported by the owner from implementation-review handoffs received on 2026-12-20. The raw reports are not archived in the repository, and the PRs contain no review records; these outcomes are therefore conversation-sourced and not repository-verified.
+
+- TC-1-1: **ACCEPT**; zero blocker, major, or minor findings.
+- TC-1-2: **ACCEPT**; zero blocker, major, or minor findings. The handoff reported that runtime probes verified the import boundary behavior and atomicity-related acceptance criteria.
+- TC-1-3: **ACCEPT**; zero blocker, major, or minor findings; four INFO observations only.
+
+Merge record (all three implementation PRs are merged into `main`):
+
+| Task | Implementation commit | PR | Merge commit | Merged at (UTC) |
+|---|---|---|---|---|
+| TC-1-1 | `43e1609574ad1a7082845e8cac60e41c5e60080c` | [#4](https://github.com/alspaca1816/Zhelf/pull/4) | `c9c2efb35d90274946da57936deb452ce8824baa` | 2026-12-20 17:05:01 |
+| TC-1-2 | `4e6dfcbbc82065aad239aaa0e989d0fb7e1ad301` | [#5](https://github.com/alspaca1816/Zhelf/pull/5) | `3f3b6fe41e330f1c58533689067e476b8ada9df4` | 2026-12-20 19:51:16 |
+| TC-1-3 | `4e122710eb8ea848545ce51572640939fe5c702f` | [#6](https://github.com/alspaca1816/Zhelf/pull/6) | `dfad3b94e17a0c3ebbc1aa6719da588b26508c39` | 2026-12-20 20:45:18 |
+
+For TC-1-1, the merge commit's committer timestamp is `17:05:00 UTC`, one second before GitHub's recorded `merged_at` of `17:05:01 UTC`; the table retains the GitHub value.
+
+CI evidence (TC-1-3):
+
+- Workflow `CI`, run 11, run ID `50675296778`, tested commit `4e122710eb8ea848545ce51572640939fe5c702f`: conclusion `success`; artifact `verification-evidence`. https://github.com/alspaca1816/Zhelf/actions/runs/50675296778
+
+Dependency authorization (retrospective ratification, 2026-12-20):
+
+- `4e12271` (TC-1-3, PR #6) added `playwright==1.66.0` and `greenlet==3.5.6` to `requirements-lock.txt`; the change merged as `dfad3b94e17a0c3ebbc1aa6719da588b26508c39`.
+- On 2026-12-20 the owner explicitly approved and retrospectively ratified both pins. This ratification is retrospective only: it does not establish that the `AGENTS.md` §3 dependency gate was satisfied before implementation, and no earlier authorization or date is claimed.
+- Source: explicit owner instruction in the project-control conversation dated 2026-12-20. This is a conversation-sourced owner authorization record, not a GitHub PR review, issue, or commit approval.
+
+Governance closeout (2026-12-20, owner-authorized): this Phase 1 record, `docs/phase-1-design.md`, and the three Phase 1 Task Cards were reconciled to the completed state, and the two pre-existing documentation defects were corrected: the incorrect former import-endpoint references in `REQUIREMENTS.md` (RS-005, RS-015) and `AGENTS.md` §1 (actual endpoint: `POST /api/import`) and the unclosed code fence at the end of `AGENTS.md`.
+
+Closeout authorization provenance: explicit owner instruction in the project-control conversation dated 2026-12-20. This is a conversation-sourced owner authorization record, not a GitHub PR review, issue, or commit approval.
+
+Documentation closeout review and owner acceptance:
+
+- The initial independent closeout review returned **ACCEPT WITH NOTES**; all previous review notes were resolved in the remediation.
+- The final independent re-review returned **ACCEPT** with **zero blocker, major, or minor findings**.
+- On **2026-12-22**, the owner formally accepted the Phase 1 documentation closeout. The documentation closeout is complete and is no longer pending.
+- Provenance: the final review outcome and owner acceptance are conversation-sourced records. No reviewer identity or repository review artifact is invented or claimed.
 
 ### Phase 2 — Additional functionality
 

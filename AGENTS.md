@@ -6,7 +6,7 @@ ResearchShelf is a local-first research-reference manager built with Python, Fas
 1. **Offline-First Execution**: Zero external network calls, external CDNs, fonts, or telemetry across backend routes, static assets, and `/docs`.
 2. **Database-Enforced Integrity**: Preserve SQLite `PRAGMA foreign_keys = ON`, `15000` ms busy timeout, `CHECK` constraints (`title` trimmed length `1..300`, `year` `1600..2100`, `priority` `1..5`, controlled `status` and `source`), cascading association foreign keys, and `UNIQUE` indexes on canonical `doi` and `url`.
 3. **Pure Canonicalization**: `app/normalization.py` must remain deterministic and side-effect-free (no I/O, database sessions, or network resolution).
-4. **Atomic Whole-File Import**: Backup imports (`POST /api/library/import`) must validate `schema_version` and every record completely before any database write, execute inside a single transaction, and roll back cleanly on failure.
+4. **Atomic Whole-File Import**: Backup imports (`POST /api/import`) must validate `schema_version` and every record completely before any database write, execute inside a single transaction, and roll back cleanly on failure.
 5. **XSS-Safe DOM Rendering**: Construct dynamic DOM nodes in `app/static/app.js` and `app/static/docs.js` via `textContent` and safe DOM APIs only. Never pass untrusted data to `innerHTML`.
 6. **Uniform JSON Error Envelope**: All API errors must return `{"error": {"code": str, "message": str, "details": Any}}`.
 
@@ -45,3 +45,4 @@ pip check
 pytest -q
 node --check app/static/app.js
 node --check app/static/docs.js
+```
