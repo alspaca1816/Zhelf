@@ -1,14 +1,32 @@
 # Zhelf Phase 1 Design — Application Hardening
 
-**Status: APPROVED — OWNER APPROVED (2026-12-19). The design and ADRs
-ADR-P1-1…ADR-P1-5 are owner-approved (Gate A complete) and Task Cards
-TC-1-1…TC-1-3 are owner-approved (Gate B complete). Phase 1 implementation is
-still not authorized: Gate C remains pending (see §14).**
+**Status: PHASE 1 IMPLEMENTED AND MERGED (2026-12-20); DEPENDENCY ADDITIONS
+RETROSPECTIVELY RATIFIED; DOCUMENTATION CLOSEOUT ACCEPTED BY OWNER
+(2026-12-22).** The design and ADRs ADR-P1-1…ADR-P1-5 are owner-approved (Gate
+A complete, 2026-12-19) and Task Cards TC-1-1…TC-1-3 are owner-approved (Gate
+B complete, 2026-12-19); Gate C implementation authorization was granted
+separately on 2026-12-20. All three Task Cards are implemented and merged into
+`main`; the implementation reviews reported **ACCEPT** (owner-supplied
+handoffs received 2026-12-20; raw reports are not archived in the repository).
+The Playwright and greenlet lockfile additions were explicitly approved and
+retrospectively ratified by the owner on 2026-12-20 (§13, §14); that
+ratification does not establish prior authorization. The initial independent
+documentation closeout review returned **ACCEPT WITH NOTES**, and all previous
+review notes were resolved in the remediation. The final independent re-review
+returned **ACCEPT** with **zero blocker, major, or minor findings**, and on
+**2026-12-22** the owner formally accepted the Phase 1 documentation closeout;
+the closeout is complete and is no longer pending. The final review outcome and
+owner acceptance are conversation-sourced records; no reviewer identity or
+repository review artifact is invented or claimed. The approved decisions and
+technical requirements are unchanged; this document was reconciled to the
+completed Phase 1 state in the Track B Phase 1 governance closeout, recording
+the reconciliation in §2, §4, §9.1, and §13–§14.
 
-Baseline: `918234d4bf5f534da0a8b7b351de44e109d47022` (`origin/main`, PR #2 merge).
-Branch for this approved design: `design/phase-1-application-hardening`. Files
-remain uncommitted for owner inspection; no application code, tests,
-dependencies, CI, or governance files are changed by this documentation.
+Design-pass baseline: `918234d4bf5f534da0a8b7b351de44e109d47022` (`origin/main`,
+PR #2 merge). Branch for this approved design:
+`design/phase-1-application-hardening`. At authoring time the design files were
+left uncommitted for owner inspection; the design pass changed no application
+code, tests, dependencies, CI, or governance files.
 
 Author: Muse Ember 1.1 (Kilo free; `meta/muse-ember-1.1:free`), a different
 author from the previous Hydrogen 4/Gemini architecture and remediation cycle.
@@ -46,6 +64,12 @@ does not reopen or substitute them.
 
 Everything not in OD-01…OD-04 is an implementation detail specified in this
 approved design (ADRs in §10 are `APPROVED — OWNER APPROVED`, 2026-12-19).
+
+**Record note (Phase 1 governance closeout, 2026-12-20):** the OD-04 text above
+is preserved verbatim as an owner-recorded decision. Its implementation hold
+stood on 2026-12-19; the owner granted Gate C on 2026-12-20, lifting that hold
+(§14). This note is the only addition to §2; the decision text above is
+unchanged.
 
 ## 3. Current repository baseline and verified technical context
 
@@ -107,7 +131,7 @@ only the files below (implementation-time changes, specified here):
 | `app/services.py`, `app/models.py`, `app/database.py`, `app/normalization.py` | **Unchanged** |
 | `app/static/app.js` | Wording-only clarification of the existing 25 MiB message ("25 MiB", "no larger than"), threshold unchanged (TC-1-2) |
 | `tests/` | New tests for TC-1-1/TC-1-2; new browser suite for TC-1-3 |
-| `requirements-lock.txt`, `.github/workflows/ci.yml` | Changed **only** under TC-1-3 after the `AGENTS.md` §3.1 dependency gate and Gate C |
+| `requirements-lock.txt`, `.github/workflows/ci.yml` | Changed **only** under TC-1-3 after Gate C. The required `AGENTS.md` §3.1 dependency authorization was not recorded before implementation; the owner explicitly approved and retrospectively ratified the pins on 2026-12-20 (§13, §14) |
 
 ## 5. Error handling and 500-response design (TC-1-1)
 
@@ -347,6 +371,13 @@ pytest-version coupling: custom fixtures are ordinary pytest fixtures using
 is available/installable in the locked environment at execution time; if not,
 stop and escalate rather than substituting a version silently.
 
+**Implementation record (2026-12-20):** the pins shipped exactly as proposed —
+`4e12271` added `playwright==1.66.0` and `greenlet==3.5.6`, with no
+substitution — and CI run 11 (§14), installing from `requirements-lock.txt`,
+succeeded on that commit. The `AGENTS.md` §3.1 dependency authorization was not
+separately recorded before the lockfile change; on 2026-12-20 the owner
+explicitly approved and retrospectively ratified both pins (§13, §14).
+
 ### 9.2 Fixture lifecycle (custom, coherent, plugin-free)
 
 - Session-scoped: start `sync_playwright()`, launch headless Chromium; close
@@ -520,14 +551,17 @@ Recommended sequence (after Gates A+B+C, §14): **TC-1-1 → TC-1-2 → TC-1-3**
 
 ## 13. Risks, limitations, and unresolved questions
 
-**Pre-existing governance-document issues (report only; not repaired here):**
+**Pre-existing governance-document issues — RESOLVED in the Track B Phase 1
+governance closeout (2026-12-20), under explicit owner authorization
+(provenance in §14):**
 
-1. `REQUIREMENTS.md` (RS-005, RS-015) and `AGENTS.md` §1.4 name
-   `POST /api/library/import`; the actual endpoint is `POST /api/import`
-   (README.md is correct). This design uses only the actual path. Correction
-   requires separate owner authorization.
-2. `AGENTS.md` ends inside a truncated/unclosed code fence (line 46 area).
-   Not edited here.
+1. `REQUIREMENTS.md` (RS-005, RS-015) and `AGENTS.md` §1.4 previously named
+   `POST /api/library/import`, an **incorrect former reference**; the actual
+   endpoint is `POST /api/import` (README.md was already correct and is
+   unchanged). All three references now name `POST /api/import`. This design
+   has only ever used the actual path.
+2. `AGENTS.md` previously ended inside a truncated/unclosed code fence (§4).
+   The fence is now closed and the file's code fences are balanced.
 
 **Other risks/limitations:**
 
@@ -547,17 +581,37 @@ Recommended sequence (after Gates A+B+C, §14): **TC-1-1 → TC-1-2 → TC-1-3**
   verification used 3.14.5. All Phase 1 mechanisms are version-agnostic across
   these; TC-1-3's pin must be re-confirmed at implementation (§9.1).
 
-**Genuine unresolved questions (owner decision or new evidence needed):**
+**Former unresolved questions — reconciled against the completed work and the
+owner authorization records (including conversation-sourced records, §14) in
+the Phase 1 governance closeout (2026-12-20):**
 
-1. At Gate C, approve the proposed `playwright==1.66.0` pin (and its single
-   transitive dependency `greenlet`) for `requirements-lock.txt`, or direct a
-   different pin — availability must be re-verified at that time (§9.1).
-2. Whether to authorize, as separate work outside Phase 1, corrections to the
-   two pre-existing governance-document defects above.
+1. *Playwright/greenlet pin for `requirements-lock.txt`.* The proposed pin is
+   the pin that shipped: `4e12271` (TC-1-3, PR #6, merged as `dfad3b9`) added
+   `playwright==1.66.0` and its single transitive dependency
+   `greenlet==3.5.6` — no substitution — and CI run 11 (§14), which installs
+   from `requirements-lock.txt`, succeeded on that commit. Adding these
+   packages required explicit owner authorization under `AGENTS.md` §3; no
+   such authorization was recorded before implementation, and approval is not
+   inferred from the merged PR. On 2026-12-20 the owner explicitly approved and
+   retrospectively ratified both pins. That ratification is a retrospective
+   record only: it does not establish that the dependency gate was satisfied
+   before implementation, and no earlier authorization or date is claimed.
+   Source: explicit owner instruction in the project-control conversation
+   dated 2026-12-20. This is a conversation-sourced owner authorization
+   record, not a GitHub PR review, issue, or commit approval.
+2. *Corrections to the two pre-existing governance-document defects.* No longer
+   open: the owner authorized the corrections in the Phase 1 governance closeout
+   and they are complete (see the resolved items above).
 
-No OD-01…OD-04 decision is reopened.
+No OD-01…OD-04 decision is reopened. OD-04 recorded the implementation hold as
+it stood on 2026-12-19; Gate C (2026-12-20, §14) has since lifted that hold.
 
 ## 14. Owner approval and implementation gates
+
+Gate A and Gate B are recorded in repository approval history. Gate C, the
+separate dependency authorization, and the documentation closeout authorization
+are recorded from the project-control conversation (provenance with each item
+below).
 
 **Gate A — Design approval: COMPLETE (2026-12-19).** Owner approved this
 design and ADRs ADR-P1-1…ADR-P1-5.
@@ -566,26 +620,74 @@ design and ADRs ADR-P1-1…ADR-P1-5.
 Cards TC-1-1, TC-1-2, and TC-1-3, including their acceptance criteria. Gate B
 approval does **not** authorize implementation of any card.
 
-**Gate C — Implementation authorization: PENDING.** No implementation
-authorization has been granted. Owner must separately and explicitly authorize
-Phase 1 execution; only after Gate C may a Builder implement cards, in the §12
-sequence.
+**Gate A/B timestamp note:** approval commit
+`50d06bd02528cfa4c1ba67c0168bf75edb8427c2` is timestamped
+`2026-12-19 23:35:45 -05:00` (America/Bogota), which is
+`2026-12-20 04:35:45 UTC`. The owner approval date remains 2026-12-19.
+
+**Gate C — Implementation authorization: COMPLETE (2026-12-20).** The owner
+separately and explicitly authorized Phase 1 execution on 2026-12-20; only
+after Gate C were the cards implemented, in the §12 sequence. Gate C lifted the
+implementation hold recorded in OD-04 (§2) and preserved the governance
+distinction: Task Card approval alone never authorized implementation.
+Provenance: explicit owner instruction in the project-control conversation
+dated 2026-12-20. This is a conversation-sourced owner authorization record,
+not a GitHub PR review, issue, or commit approval.
 
 Dependency additions are independently governed by `AGENTS.md` §3.1: adding
-Playwright to `requirements-lock.txt` requires owner authorization at/after
-Gate C regardless of Gates A–B. Until Gate C: Phase 1 implementation remains
-**PENDING**; `PROGRESS.md` has not yet been reconciled and still records the
-phase as awaiting separate owner authorization.
+Playwright to `requirements-lock.txt` required owner authorization at/after
+Gate C regardless of Gates A–B. That addition was made in `4e12271`
+(`playwright==1.66.0`, `greenlet==3.5.6`) without a separately recorded
+authorization before implementation; approval is **not** inferred from the
+merged PR. On 2026-12-20 the owner explicitly approved and retrospectively
+ratified both pins. The ratification is retrospective only and does not
+establish that the dependency gate was satisfied before implementation.
+Provenance: explicit owner instruction in the project-control conversation
+dated 2026-12-20. This is a conversation-sourced owner authorization record,
+not a GitHub PR review, issue, or commit approval. See §13.
 
-**Governance note — `PROGRESS.md` scope-record reconciliation (no edit in
-this pass).** `PROGRESS.md` line 114 records Phase 1's previously approved
-high-level scope as RS-013 and RS-014 only. OD-01 (§2) is an intentional,
-owner-authorized scope extension that also includes RS-008; OD-01 is not
-reopened here. Gate A design approval is now complete (2026-12-19), so the
-`PROGRESS.md` scope summary reconciliation is outstanding: it must be performed
-as separate future governance work so it lists RS-008 alongside RS-013 and
-RS-014. No `PROGRESS.md` edit is authorized or performed by this documentation
-pass.
+**Implementation record — COMPLETE (2026-12-20).** Each card was implemented
+after Gate C, its implementation review reported **ACCEPT** (zero blocker,
+major, or minor findings; owner-supplied handoffs received 2026-12-20), and it
+was merged into `main`. The raw review reports are not archived in the
+repository, and the PRs contain no review records; these outcomes are
+conversation-sourced and not repository-verified. Reviewer identities and
+execution times are not recorded:
+
+| Task | Implementation commit | PR | Merge commit | Merged at (UTC) |
+|---|---|---|---|---|
+| TC-1-1 | `43e1609574ad1a7082845e8cac60e41c5e60080c` | [#4](https://github.com/alspaca1816/Zhelf/pull/4) | `c9c2efb35d90274946da57936deb452ce8824baa` | 2026-12-20 17:05:01 |
+| TC-1-2 | `4e6dfcbbc82065aad239aaa0e989d0fb7e1ad301` | [#5](https://github.com/alspaca1816/Zhelf/pull/5) | `3f3b6fe41e330f1c58533689067e476b8ada9df4` | 2026-12-20 19:51:16 |
+| TC-1-3 | `4e122710eb8ea848545ce51572640939fe5c702f` | [#6](https://github.com/alspaca1816/Zhelf/pull/6) | `dfad3b94e17a0c3ebbc1aa6719da588b26508c39` | 2026-12-20 20:45:18 |
+
+Review notes (as reported in the owner-supplied handoffs): for TC-1-2, runtime
+probes verified the import boundary behavior and atomicity-related acceptance
+criteria; for TC-1-3, the review recorded four INFO observations only. TC-1-3
+CI evidence: workflow `CI`, run 11, run ID `50675296778`, tested commit
+`4e122710eb8ea848545ce51572640939fe5c702f`, conclusion `success`, verification
+artifact `verification-evidence`.
+
+**Governance note — `PROGRESS.md` scope-record reconciliation: DONE.**
+`PROGRESS.md` previously recorded Phase 1's approved high-level scope as RS-013
+and RS-014 only. OD-01 (§2) is an intentional, owner-authorized scope extension
+that also includes RS-008; OD-01 is not reopened. In the Phase 1 governance
+closeout (2026-12-20), under explicit owner authorization, `PROGRESS.md` was
+reconciled to list RS-008 alongside RS-013 and RS-014 and to record Phase 1
+implementation as complete; its Track B Phase 1 record now also states that the
+documentation closeout was formally accepted by the owner on 2026-12-22.
+
+**Documentation closeout authorization, review, and owner acceptance — COMPLETE
+(2026-12-22).** The closeout reconciliation was authorized by explicit owner
+instruction in the project-control conversation dated 2026-12-20. This is a
+conversation-sourced owner authorization record, not a GitHub PR review, issue,
+or commit approval. The initial independent documentation closeout review
+returned **ACCEPT WITH NOTES**; all previous review notes were resolved in the
+remediation. The final independent re-review returned **ACCEPT** with **zero
+blocker, major, or minor findings**. On **2026-12-22**, the owner formally
+accepted the Phase 1 documentation closeout. The documentation closeout is
+complete and is no longer pending. The final review outcome and owner
+acceptance are conversation-sourced records; no reviewer identity or repository
+review artifact is invented or claimed.
 
 ## 15. Verification strategy and acceptance evidence
 
